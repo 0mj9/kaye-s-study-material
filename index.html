@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSpin — Disease Knowledge Wheel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="10" fill="#C8E6C9"/>
+          <path d="M18 8v20M8 18h20" stroke="#2E7D32" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="4" fill="#2E7D32"/>
+        </svg>
+        <span class="logo-text">Spin me Kaye</span>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" data-view="wheel" onclick="setView('wheel')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/><circle cx="12" cy="12" r="3"/></svg>
+          Spin
+        </button>
+        <button class="nav-btn" data-view="manage" onclick="setView('manage')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Manage
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- WHEEL VIEW -->
+  <div id="view-wheel" class="view active">
+    <div class="wheel-layout">
+
+      <!-- LEFT: Wheel -->
+      <div class="wheel-col">
+        <div class="wheel-card">
+          <div class="wheel-wrap" id="wheelWrap">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="420" height="420"></canvas>
+            <button class="center-hub" id="hubBtn" onclick="spinWheel()">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <button class="spin-button" id="spinBtn" onclick="spinWheel()">
+            <span class="spin-btn-text">Spin the Wheel</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <p class="wheel-hint">Click the button or the wheel center to spin</p>
+        </div>
+      </div>
+
+      <!-- RIGHT: Info Panel -->
+      <div class="info-col">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>Spin to discover</h3>
+          <p>Spin the wheel to reveal a disease and learn everything about it — definition, symptoms, treatments, and more.</p>
+        </div>
+
+        <div id="diseasePanel" class="disease-panel hidden">
+          <div class="panel-hero" id="panelHero">
+            <div class="panel-category" id="panelCategory"></div>
+            <h2 class="panel-title" id="panelTitle"></h2>
+            <div class="panel-icd" id="panelIcd"></div>
+          </div>
+
+          <div class="panel-body">
+            <div class="info-section">
+              <div class="info-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Definition
+              </div>
+              <p class="info-text" id="panelDefinition"></p>
+            </div>
+
+            <div class="info-section">
+              <div class="info-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"/><path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/><path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"/><path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"/></svg>
+                Symptoms
+              </div>
+              <div class="pill-grid" id="panelSymptoms"></div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                Treatments
+              </div>
+              <div class="pill-grid" id="panelTreatments"></div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Prevention
+              </div>
+              <div class="pill-grid" id="panelPrevention"></div>
+            </div>
+
+            <div class="info-section warning-section">
+              <div class="info-label warn-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                When to see a doctor
+              </div>
+              <p class="warn-text" id="panelDoctor"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MANAGE VIEW -->
+  <div id="view-manage" class="view">
+    <div class="manage-layout">
+      <div class="manage-header">
+        <div>
+          <h2 class="manage-title">Disease Library</h2>
+          <p class="manage-subtitle" id="diseaseCount"></p>
+        </div>
+        <button class="add-btn" onclick="openModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Disease
+        </button>
+      </div>
+
+      <div class="search-bar-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-bar" id="searchBar" placeholder="Search diseases by name or category…" oninput="renderDiseaseList()" />
+      </div>
+
+      <div class="disease-grid" id="diseaseGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Add New Disease</h3>
+        <button class="modal-close" onclick="closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Disease Name *</label>
+            <input type="text" class="form-input" id="f-name" placeholder="e.g. Malaria" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <input type="text" class="form-input" id="f-category" placeholder="e.g. Infectious" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ICD-10 Code</label>
+            <input type="text" class="form-input mono" id="f-icd" placeholder="e.g. B50" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Color</label>
+            <div class="color-pick-row">
+              <input type="color" class="color-picker" id="f-color" value="#2E7D32" />
+              <div class="color-presets" id="colorPresets"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Definition *</label>
+          <textarea class="form-input form-textarea" id="f-definition" placeholder="Describe the disease in clear medical terms…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Symptoms <span class="form-hint">— separate with commas</span></label>
+          <input type="text" class="form-input" id="f-symptoms" placeholder="Fever, Cough, Fatigue, Rash" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Treatments <span class="form-hint">— separate with commas</span></label>
+          <input type="text" class="form-input" id="f-treatments" placeholder="Rest, Antibiotics, Hydration" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Prevention <span class="form-hint">— separate with commas</span></label>
+          <input type="text" class="form-input" id="f-prevention" placeholder="Vaccine, Hand washing, Mosquito nets" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">When to See a Doctor</label>
+          <textarea class="form-input form-textarea short" id="f-doctor" placeholder="Describe urgent signs and when to seek care…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-save" id="modalSaveBtn" onclick="saveDisease()">Save Disease</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM -->
+  <div class="modal-overlay hidden" id="deleteOverlay" onclick="closeDelete(event)">
+    <div class="modal small-modal">
+      <div class="modal-header">
+        <h3 class="modal-title delete-title">Delete Disease?</h3>
+      </div>
+      <div class="modal-body">
+        <p class="delete-msg">This will permanently remove <strong id="deleteName"></strong> from the wheel and library.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeDelete()">Cancel</button>
+        <button class="btn-delete" onclick="confirmDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
